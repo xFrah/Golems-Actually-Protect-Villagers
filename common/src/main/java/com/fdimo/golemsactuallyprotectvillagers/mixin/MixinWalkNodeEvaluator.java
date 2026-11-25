@@ -150,24 +150,25 @@ public abstract class MixinWalkNodeEvaluator extends NodeEvaluator {
         return false;
     }
 
-    @Redirect(method = "getNeighbors", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Mob;maxUpStep()F"))
-    private float golemsActuallyProtectVillagers$redirectNeighborsMaxUpStep(Mob mob) {
-        if (mob instanceof GolemSafeZoneHolder holder && holder.golemsActuallyProtectVillagers$canClimbLedge()) {
-            return (Config.DATA != null && Config.DATA.maxClimbHeight > 0)
+    @Redirect(method = "getNeighbors", at = @At(value = "INVOKE", target = "Ljava/lang/Math;max(FF)F"))
+    private float golemsActuallyProtectVillagers$redirectNeighborsMaxStep(float a, float b) {
+        if (this.mob instanceof GolemSafeZoneHolder holder && holder.golemsActuallyProtectVillagers$canClimbLedge()) {
+            float climb = (Config.DATA != null && Config.DATA.maxClimbHeight > 0)
                     ? (float) Config.DATA.maxClimbHeight
                     : 2.0F;
+            return Math.max(a, climb);
         }
-        return mob.maxUpStep();
+        return Math.max(a, b);
     }
 
-    @Redirect(method = "getMobJumpHeight", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Mob;maxUpStep()F"))
-    private float golemsActuallyProtectVillagers$redirectJumpHeightMaxUpStep(Mob mob) {
-        if (mob instanceof GolemSafeZoneHolder holder && holder.golemsActuallyProtectVillagers$canClimbLedge()) {
-            return (Config.DATA != null && Config.DATA.maxClimbHeight > 0)
+    @Inject(method = "getMobJumpHeight", at = @At("HEAD"), cancellable = true)
+    private void golemsActuallyProtectVillagers$onGetMobJumpHeight(CallbackInfoReturnable<Double> cir) {
+        if (this.mob instanceof GolemSafeZoneHolder holder && holder.golemsActuallyProtectVillagers$canClimbLedge()) {
+            float climb = (Config.DATA != null && Config.DATA.maxClimbHeight > 0)
                     ? (float) Config.DATA.maxClimbHeight + 0.25F
                     : 2.25F;
+            cir.setReturnValue(Math.max(1.125D, (double) climb));
         }
-        return mob.maxUpStep();
     }
 
     @Inject(method = "findAcceptedNode", at = @At("HEAD"))
