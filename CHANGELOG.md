@@ -1,1 +1,1 @@
-- Fixed startup crash on versions 1.20.1
+- Fixed startup crash on versions 1.20.1, for real this time
